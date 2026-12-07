@@ -5,7 +5,6 @@ import net.kyori.adventure.text.event.ClickEvent;
 import net.kyori.adventure.text.event.HoverEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.bukkit.Bukkit;
-import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -20,7 +19,6 @@ import java.util.concurrent.ThreadLocalRandom;
 public final class ChatGameManager {
     public record Question(String id, String category, String text, List<String> answers, String hint) {}
     private final JavaPlugin plugin;
-    private final SqliteStore store;
     private final List<Question> questions = new ArrayList<>();
     private final Set<Integer> schedule;
     private Question active;
@@ -29,7 +27,7 @@ public final class ChatGameManager {
     private boolean manuallyStopped;
 
     public ChatGameManager(JavaPlugin plugin, SqliteStore store) {
-        this.plugin=plugin; this.store=store;
+        this.plugin=plugin;
         this.schedule=new HashSet<>(plugin.getConfig().getIntegerList("chatgame.schedule-minutes"));
         loadQuestions();
     }
@@ -38,10 +36,14 @@ public final class ChatGameManager {
         File file = new File(plugin.getDataFolder(), plugin.getConfig().getString("chatgame.question-pool-file", "server-questions.yml"));
         YamlConfiguration yaml = YamlConfiguration.loadConfiguration(file);
         for (Map<?,?> row : yaml.getMapList("questions")) {
-            String id=String.valueOf(row.getOrDefault("id", UUID.randomUUID().toString()));
-            String category=String.valueOf(row.getOrDefault("category","SUNUCU"));
-            String question=String.valueOf(row.getOrDefault("question",""));
-            String hint=String.valueOf(row.getOrDefault("hint",""));
+            Object rawId = row.containsKey("id") ? row.get("id") : UUID.randomUUID().toString();
+            Object rawCategory = row.containsKey("category") ? row.get("category") : "SUNUCU";
+            Object rawQuestion = row.containsKey("question") ? row.get("question") : "";
+            Object rawHint = row.containsKey("hint") ? row.get("hint") : "";
+            String id=String.valueOf(rawId);
+            String category=String.valueOf(rawCategory);
+            String question=String.valueOf(rawQuestion);
+            String hint=String.valueOf(rawHint);
             Object raw=row.get("answers");
             List<String> answers=new ArrayList<>();
             if (raw instanceof List<?> list) for (Object a:list) answers.add(String.valueOf(a));
@@ -50,8 +52,7 @@ public final class ChatGameManager {
     }
 
     public void startScheduler() {
-        LocalDateTime now=LocalDateTime.now();
-        lastMinuteSlot=slot(now);
+        lastMinuteSlot=slot(LocalDateTime.now());
         clockTask=Bukkit.getScheduler().runTaskTimer(plugin, () -> {
             LocalDateTime current=LocalDateTime.now();
             String key=slot(current);
@@ -70,7 +71,10 @@ public final class ChatGameManager {
         Component hint=Component.text("[İPUCU AL]",NamedTextColor.GREEN)
                 .clickEvent(ClickEvent.runCommand("/ipucu"))
                 .hoverEvent(HoverEvent.showText(Component.text("Günlük 5 ipucu hakkından birini kullan.")));
-        for(Player p:Bukkit.getOnlinePlayers()) { p.sendMessage(title); p.sendMessage(q); p.sendMessage(Component.text("[SlimeMC] ",NamedTextColor.DARK_GREEN).append(hint)); }
+        for(Player p:Bukkit.getOnlinePlayers()) {
+            p.sendMessage(title); p.sendMessage(q);
+            p.sendMessage(Component.text("[SlimeMC] ",NamedTextColor.DARK_GREEN).append(hint));
+        }
         int seconds=Math.max(5,plugin.getConfig().getInt("chatgame.duration-seconds",30));
         finishTask=Bukkit.getScheduler().runTaskLater(plugin, this::finishGame, seconds*20L);
         return true;
@@ -82,7 +86,7 @@ public final class ChatGameManager {
         if (active==null) return;
         String normalized=normalize(message);
         if (active.answers().stream().map(this::normalize).anyMatch(normalized::equals)) {
-            Question won=active; active=null;
+            active=null;
             if(finishTask!=null) finishTask.cancel();
             Bukkit.broadcast(Component.text("[SlimeMC] ",NamedTextColor.DARK_GREEN)
                     .append(Component.text("TEBRİKLER! ",NamedTextColor.GREEN))
@@ -92,7 +96,7 @@ public final class ChatGameManager {
     private String normalize(String s) { return s.trim().replaceAll("\\s+"," ").toLowerCase(Locale.forLanguageTag("tr-TR")); }
     private void finishGame() {
         if(active==null) return;
-        String answer=active.answers().getFirst(); active=null;
+        String answer=active.answers().get(0); active=null;
         Bukkit.broadcast(Component.text("[SlimeMC] Yarışma sona erdi. Doğru cevap: "+answer,NamedTextColor.RED));
     }
     public void stopGame() { if(finishTask!=null) finishTask.cancel(); active=null; manuallyStopped=true; }
