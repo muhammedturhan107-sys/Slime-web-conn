@@ -21,8 +21,10 @@ public final class HintCommand implements CommandExecutor {
         if(args.length>0 && args[0].equalsIgnoreCase("ver")) {
             if(!(sender instanceof Player p) || !p.isOp() || !p.hasPermission("slimemc.hints.grant")) { sender.sendMessage(Component.text("Bu komutu yalnızca OP kullanabilir.",NamedTextColor.RED)); return true; }
             if(args.length!=3) { sender.sendMessage(Component.text("Kullanım: /ipucu ver <oyuncu> <miktar>",NamedTextColor.RED)); return true; }
-            Player target=Bukkit.getPlayerExact(args[1]); int amount;
-            try { amount=Integer.parseInt(args[2]); } catch(NumberFormatException e) { amount=0; }
+            Player target=Bukkit.getPlayerExact(args[1]);
+            int parsedAmount;
+            try { parsedAmount=Integer.parseInt(args[2]); } catch(NumberFormatException e) { parsedAmount=0; }
+            final int amount=parsedAmount;
             if(target==null || amount<1 || amount>100000) { sender.sendMessage(Component.text("Çevrimiçi oyuncu ve 1-100000 arası miktar gir.",NamedTextColor.RED)); return true; }
             store.grantBonus(target.getUniqueId(),today(),amount).thenRun(() -> Bukkit.getScheduler().runTask(plugin, () -> {
                 sender.sendMessage(Component.text(target.getName()+" oyuncusuna "+amount+" bonus ipucu verildi.",NamedTextColor.GREEN));
