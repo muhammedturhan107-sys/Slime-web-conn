@@ -54,7 +54,7 @@ public final class SqliteStore implements AutoCloseable {
                         p.setString(1, uuid.toString()); p.setString(2, today.toString()); p.setInt(3, used); p.setInt(4, bonus); p.executeUpdate();
                     }
                     c.commit(); return true;
-                } catch (Exception e) { c.rollback(); throw e; }
+                } catch (Exception e) { c.rollback(); throw new CompletionException(e); }
             } catch (Exception e) { throw new CompletionException(e); }
         }, executor);
     }
