@@ -1,0 +1,18 @@
+chatgame:
+  enabled: true
+  duration-seconds: 30
+  schedule-minutes: [0, 10, 20, 30, 40, 50]
+  question-pool-file: server-questions.yml
+hints:
+  daily-limit: 5
+  reset-timezone: Europe/Istanbul
+  button-enabled: true
+question-api:
+  enabled: false
+  url: ""
+  refresh-minutes: 60
+  connect-timeout-ms: 5000
+  request-timeout-ms: 8000
+  max-response-bytes: 262144
+database:
+  file: data.db
