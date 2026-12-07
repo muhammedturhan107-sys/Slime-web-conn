@@ -1,0 +1,27 @@
+name: SlimeMCSocialProfile
+version: 0.1.0-SNAPSHOT
+main: tr.slimemc.social.SlimeMCSocialProfile
+api-version: '1.21.11'
+authors: [SlimeMC]
+description: SlimeMC ChatGame, daily hints and player profile foundation.
+commands:
+  ipucu:
+    description: ChatGame ipucu kullan veya OP olarak ipucu hakkı ver.
+    usage: /ipucu [ver <oyuncu> <miktar>]
+  chatgame:
+    description: ChatGame durumunu ve yönetimini kontrol et.
+    usage: /chatgame [start|stop|stats]
+  profile:
+    description: Oyuncu profilini görüntüle.
+    usage: /profile [oyuncu]
+permissions:
+  slimemc.chatgame:
+    default: true
+  slimemc.chatgame.manage:
+    default: op
+  slimemc.profile:
+    default: true
+  slimemc.profile.others:
+    default: true
+  slimemc.hints.grant:
+    default: op
