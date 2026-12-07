@@ -28,7 +28,7 @@ public final class SlimeMCSocialProfile extends JavaPlugin {
             Bukkit.getPluginManager().disablePlugin(this);
             return;
         }
-        getServer().getPluginManager().registerEvents(new ChatGameListener(chatGames), this);
+        getServer().getPluginManager().registerEvents(new ChatGameListener(this, chatGames), this);
         getCommand("ipucu").setExecutor(new HintCommand(this, store, chatGames));
         getCommand("chatgame").setExecutor(new ChatGameCommand(this, chatGames));
         getCommand("profile").setExecutor(new ProfileCommand());
