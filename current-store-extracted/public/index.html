@@ -1,0 +1,67 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Minecraft Sunucusu</title>
+<style>
+:root{--bg:#06110a;--card:#0d2314;--g:#39ff6a;--t:#e9fff0;--m:#8db79a}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font-family:system-ui,sans-serif;background:radial-gradient(900px 500px at 50% -10%,#14502a66,transparent),var(--bg);color:var(--t);line-height:1.5}
+nav{position:sticky;top:0;display:flex;gap:20px;justify-content:center;padding:12px;background:#06110add;backdrop-filter:blur(8px);border-bottom:1px solid #16402a;z-index:5}
+nav a{color:var(--m);text-decoration:none;font-weight:600}nav a:hover{color:var(--g)}
+section{max-width:900px;margin:0 auto;padding:48px 18px}
+h1{font-size:clamp(2.2rem,9vw,4rem);margin:0;color:var(--g);text-shadow:0 0 30px #39ff6a66}
+h2{color:var(--g);margin:0 0 18px}.hero{text-align:center;padding-top:70px}.sub,.pl{color:var(--m)}
+.ipbox{display:inline-flex;gap:12px;align-items:center;margin:22px 0 10px;padding:10px 12px 10px 18px;background:var(--card);border:2px solid var(--g);border-radius:14px;font-family:monospace;font-size:1.1rem}
+button,.btn{font:inherit;font-weight:700;background:var(--g);color:#032b0f;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{filter:brightness(1.1)}.ghost{background:transparent;color:var(--g);border:1px solid var(--g)}
+li{margin:8px 0}.avatar{width:72px;height:72px;border-radius:12px;image-rendering:pixelated}.stat{background:#06110a;border:1px solid #1d5a31;border-radius:12px;padding:10px 14px;display:inline-block;margin:4px 6px 4px 0}.ord{color:var(--m);font-size:.95rem;margin:4px 0}.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid #1d5a31;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px}
+.card h3{margin:0}.price{color:var(--g);font-weight:800;font-size:1.2rem}.card p{color:var(--m);margin:0;flex:1}
+dialog{background:var(--card);color:var(--t);border:2px solid var(--g);border-radius:16px;max-width:360px;width:90%}dialog::backdrop{background:#000a}
+input{width:100%;padding:11px;border-radius:10px;border:1px solid #1d5a31;background:#06110a;color:var(--t);font:inherit;margin:10px 0}
+#msg{margin-top:12px;color:var(--g)}footer{text-align:center;color:var(--m);padding:30px}
+</style></head><body>
+<nav><a href="#ana">Ana Sayfa</a><a href="#kurallar">Kurallar</a><a href="#magaza">Mağaza</a><a href="#hesap">Hesabım</a></nav>
+<section id="ana" class="hero"><h1 id="name">…</h1><p class="sub">Slime temalı Minecraft sunucusuna hoş geldin!</p>
+<div class="ipbox"><span id="ip">…</span><button id="cp">Kopyala</button></div>
+<div class="pl" id="pl">Oyuncu sayısı yükleniyor…</div><a id="dc" class="btn ghost" hidden target="_blank" rel="noopener">Discord</a></section>
+<section id="kurallar"><h2>Kurallar</h2><ul id="rules"></ul></section>
+<section id="hesap"><h2>Hesabım</h2><div id="acc"></div></section>
+<section id="magaza"><h2>Mağaza</h2><p class="sub">Ürünleri oyundaki bakiye ve kristalinle alırsın. Satın alırken oyunda olmalısın.</p><div class="grid" id="grid"></div><div id="msg"></div></section>
+<footer id="foot"></footer>
+<dialog id="dlg"><h3 style="margin-top:0;color:var(--g)">Giriş yap</h3><p class="sub">Oyunda <b>/kodum</b> yaz, gelen 6 haneli kodu buraya gir.</p>
+<input id="code" inputmode="numeric" maxlength="6" placeholder="123456" autocomplete="off">
+<div style="display:flex;gap:8px"><button id="ok">Giriş</button><button class="ghost" id="no">İptal</button></div><div id="err" style="color:#ff7b7b;margin-top:8px"></div></dialog>
+<script>
+const $=s=>document.querySelector(s);
+const RULES=['Hile, X-ray ve haksız avantaj yasaktır.','Küfür, hakaret ve reklam yasaktır.','Yetkililere saygılı ol.','Bug bulursan kullanma, yetkililere bildir.'];
+RULES.forEach(r=>{const l=document.createElement('li');l.textContent=r;$('#rules').append(l)});
+let C={},T=localStorage.t||'',ME=null,PS=[];
+const api=async(u,b)=>{const r=await fetch(u,{method:b?'POST':'GET',headers:{'Content-Type':'application/json',...(T?{Authorization:'Bearer '+T}:{})},body:b?JSON.stringify(b):undefined});
+ const d=await r.json().catch(()=>({}));if(r.status===401&&T){T='';localStorage.t='';ME=null;draw()}return d};
+const fmt=n=>Number(n).toLocaleString('tr-TR');
+const cost=p=>[p.money>0?fmt(p.money)+' '+C.money.toLowerCase():'',p.crystal>0?fmt(p.crystal)+' '+C.crystal.toLowerCase():''].filter(Boolean).join(' + ')||'Ücretsiz';
+async function players(){try{const d=await (await fetch('https://api.mcsrvstat.us/3/'+C.ip)).json();$('#pl').textContent=d.online?d.players.online+' / '+d.players.max+' oyuncu çevrimiçi':'Sunucu şu an kapalı'}catch{$('#pl').textContent=''}}
+const el=(t,txt,c)=>{const e=document.createElement(t);if(txt!=null)e.textContent=txt;if(c)e.className=c;return e};
+const ST={bekliyor:'⏳ Bekliyor',isleniyor:'⏳ İşleniyor',verildi:'✅ Verildi',basarisiz:'❌ Başarısız',belirsiz:'⚠️ Belirsiz'};
+function draw(){const a=$('#acc');a.replaceChildren();
+ if(!ME){a.append(el('p','Bilgilerini görmek ve alışveriş yapmak için giriş yap.','sub'));const b=el('button','Giriş yap');b.onclick=()=>{$('#err').textContent='';$('#dlg').showModal()};a.append(b);return}
+ const top=el('div');top.style.cssText='display:flex;gap:14px;align-items:center;margin-bottom:10px';
+ const im=el('img');im.className='avatar';im.alt='';im.src='https://mc-heads.net/avatar/'+encodeURIComponent(ME.player)+'/72';
+ const nm=el('div');nm.append(el('h3',ME.player));nm.firstChild.style.margin='0';nm.append(el('div',ME.online?'🟢 Oyunda':'⚫ Oyunda değil','sub'));top.append(im,nm);a.append(top);
+ a.append(el('span','💰 '+C.money+': '+fmt(ME.bal),'stat'),el('span','💎 '+C.crystal+': '+fmt(ME.cry),'stat'));
+ Object.entries(ME.extra||{}).forEach(([k,v])=>a.append(el('span',k+': '+v,'stat')));
+ if(ME.orders.length){a.append(el('h3','Son siparişlerin'));ME.orders.forEach(o=>a.append(el('div',(ST[o.status]||o.status)+' — '+o.product+(o.msg?' ('+o.msg+')':''),'ord')))}
+ const lo=el('button','Çıkış yap','ghost');lo.style.marginTop='14px';lo.onclick=async()=>{await api('/api/logout',{});T='';localStorage.t='';ME=null;draw();grid()};a.append(lo);grid()}
+function grid(){$('#grid').replaceChildren();if(!PS.length)$('#grid').textContent='Henüz ürün yok.';
+ PS.forEach(p=>{const c=el('div',null,'card');c.append(el('h3',p.name),el('div',cost(p),'price'),el('p',p.desc));const b=el('button','Satın al');
+  b.onclick=async()=>{if(!ME){$('#err').textContent='';$('#dlg').showModal();return}
+   if(!confirm(p.name+' ürününü '+cost(p)+' karşılığında almak istiyor musun?'))return;
+   const r=await api('/api/order',{product:p.id});$('#msg').textContent=r.ok?'Siparişin alındı, oyunda birkaç saniye içinde gelir.':(r.error||'Hata');
+   if(r.ok){let n=0;const iv=setInterval(()=>{refresh();if(++n>10)clearInterval(iv)},3000)}};c.append(b);$('#grid').append(c)})}
+async function refresh(){if(!T)return;const d=await api('/api/me');if(d&&d.player){ME=d;draw()}}
+(async()=>{C=await (await fetch('/api/config')).json();document.title=C.name;$('#name').textContent=C.name;$('#ip').textContent=C.ip;$('#foot').textContent='© '+C.name;
+ if(C.discord){$('#dc').href=C.discord;$('#dc').hidden=false}players();setInterval(players,60000);
+ PS=await (await fetch('/api/products')).json();await refresh();draw();grid();setInterval(refresh,10000)})();
+$('#cp').onclick=async()=>{try{await navigator.clipboard.writeText(C.ip);$('#cp').textContent='Kopyalandı ✓'}catch{$('#cp').textContent='Elle kopyala'}setTimeout(()=>$('#cp').textContent='Kopyala',1800)};
+$('#no').onclick=()=>$('#dlg').close();
+$('#ok').onclick=async()=>{const r=await api('/api/login',{code:$('#code').value.trim()});
+ if(r.ok){T=r.token;localStorage.t=T;$('#code').value='';$('#dlg').close();await refresh();draw()}else $('#err').textContent=r.error||'Hata'};
+</script></body></html>

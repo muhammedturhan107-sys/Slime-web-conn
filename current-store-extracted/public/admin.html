@@ -1,0 +1,24 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Yönetim</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#06110a;color:#e9fff0;padding:16px;max-width:760px;margin:auto}
+h2{color:#39ff6a}input,button{font:inherit;padding:10px;border-radius:8px;border:1px solid #1d5a31;background:#0d2314;color:#e9fff0;margin:4px 0;width:100%}
+button{background:#39ff6a;color:#032b0f;font-weight:700;border:0;cursor:pointer;width:auto;padding:8px 14px}.row{background:#0d2314;border:1px solid #1d5a31;border-radius:12px;padding:12px;margin:8px 0}
+small{color:#8db79a;word-break:break-all}.x{background:#ff7b7b}
+</style></head><body><h2>Yönetim Paneli</h2>
+<div id="login"><input id="pw" type="password" placeholder="Admin şifresi"><button onclick="go()">Giriş</button><div id="e" style="color:#ff7b7b"></div></div>
+<div id="app" hidden><h2>Ürün ekle</h2><div class="row"><input id="n" placeholder="Ürün adı"><input id="d" placeholder="Açıklama">
+<input id="m" type="number" min="0" placeholder="Bakiye fiyatı (0 = yok)"><input id="k" type="number" min="0" placeholder="Kristal fiyatı (0 = yok)">
+<input id="c" placeholder="Komut: give %oyuncu% diamond 64"><small>%oyuncu% = alıcının ismi. Birden fazla komut için aralarına ;; koy.</small><br><button onclick="add()">Ekle</button></div>
+<h2>Ürünler</h2><div id="ps"></div><h2>Son siparişler</h2><div id="os"></div></div>
+<script>
+let pw=sessionStorage.pw||'';const $=s=>document.querySelector(s);
+const api=async(u,b)=>{const r=await fetch(u,{method:b?'POST':'GET',headers:{'x-admin':pw,'Content-Type':'application/json'},body:b?JSON.stringify(b):undefined});return r.status==401?null:r.json()};
+async function go(){pw=$('#pw').value||pw;const d=await api('/api/admin/data');if(!d){$('#e').textContent='Şifre yanlış.';return}sessionStorage.pw=pw;$('#login').hidden=true;$('#app').hidden=false;draw(d)}
+function row(parent,lines,btns){const r=document.createElement('div');r.className='row';lines.forEach((t,i)=>{const e=document.createElement(i?'small':'b');e.textContent=t;r.append(e,document.createElement('br'))});
+ btns.forEach(([t,f,cls])=>{const b=document.createElement('button');b.textContent=t;if(cls)b.className=cls;b.onclick=f;r.append(b)});parent.append(r)}
+function draw(d){$('#ps').replaceChildren();$('#os').replaceChildren();
+ d.products.forEach(p=>row($('#ps'),[p.name+' — '+p.money+' bakiye, '+p.crystal+' kristal',p.command],[['Sil',async()=>{await api('/api/admin/product/delete',{id:p.id});go()},'x']]));
+ d.orders.forEach(o=>row($('#os'),['#'+o.id+' '+o.player+' — '+o.product,o.status+(o.msg?' · '+o.msg:'')+' · '+new Date(o.time).toLocaleString('tr-TR')],[]))}
+async function add(){const r=await api('/api/admin/product',{name:$('#n').value,desc:$('#d').value,money:$('#m').value,crystal:$('#k').value,command:$('#c').value});if(r&&r.ok){['n','d','m','k','c'].forEach(i=>$('#'+i).value='');go()}else alert((r&&r.error)||'Hata')}
+if(pw)go();setInterval(()=>{if(!$('#app').hidden)go()},15000);
+</script></body></html>
