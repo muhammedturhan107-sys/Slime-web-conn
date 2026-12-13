@@ -1,0 +1,32 @@
+name: Deploy SlimeMC account v2 archive
+on:
+  push:
+    paths:
+      - ".github/workflows/deploy-account-v2.yml"
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download the exact v2 archive
+        run: |
+          curl -fL --retry 3 "https://raw.githubusercontent.com/muhammedturhan107-sys/SlimeMC-Account-System/main/slime-magaza-site-account-v2.zip" -o /tmp/site-v2.zip
+          unzip -t /tmp/site-v2.zip
+          mkdir -p /tmp/site-v2
+          unzip -q /tmp/site-v2.zip -d /tmp/site-v2
+          test -s /tmp/site-v2/server.js
+          test -s /tmp/site-v2/package.json
+          test -s /tmp/site-v2/public/index.html
+          test -s /tmp/site-v2/public/admin.html
+          node --check /tmp/site-v2/server.js
+          node -e "JSON.parse(require('fs').readFileSync('/tmp/site-v2/package.json','utf8'))"
+      - name: Replace deployment archive
+        run: |
+          cp /tmp/site-v2.zip "slime-magaza-site (2).zip"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "slime-magaza-site (2).zip"
+          git commit -m "Deploy SlimeMC account system v2 site"
+          git push
