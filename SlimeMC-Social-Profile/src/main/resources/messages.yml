@@ -1,0 +1,19 @@
+prefix: "<dark_green><bold>SlimeMC</bold></dark_green> <dark_gray>»</dark_gray> "
+hint:
+  remaining: "<green>Günlük ipucu: <white>%daily%/%limit%</white> <gray>| Bonus: <white>%bonus%</white>"
+  none: "<red>Bugünlük ipucu hakkın kalmadı."
+  no-game: "<yellow>Şu anda aktif bir ChatGame yok."
+  delivered: "<green>İpucu: <white>%hint%"
+  granted: "<green>%player% oyuncusuna %amount% bonus ipucu verildi."
+  usage: "<red>Kullanım: /ipucu ver <oyuncu> <miktar>"
+  op-only: "<red>Bu komutu yalnızca OP kullanabilir."
+chatgame:
+  started: "<green>Yeni ChatGame başladı!"
+  question: "<yellow>Soru: <white>%question%"
+  reward: "<gold>İlk doğru cevap ödül kazanacak!"
+  winner: "<green><bold>TEBRİKLER!</bold> <white>%player% yarışmayı kazandı!"
+  ended: "<red>Yarışma sona erdi. Doğru cevap: <white>%answer%"
+  stopped: "<red>ChatGame durduruldu."
+  no-question: "<red>Henüz soru eklenmemiş. server-questions.yml dosyasını kontrol et."
+profile:
+  unavailable: "<yellow>Profil özelliği sonraki geliştirme aşamasında etkinleştirilecek."

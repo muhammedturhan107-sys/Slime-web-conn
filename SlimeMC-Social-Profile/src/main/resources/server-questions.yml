@@ -1,0 +1,9 @@
+# Bu dosyaya SlimeMC sunucusunun GERÇEK bilgilerini yaz.
+# Her soru için answer ve hint zorunludur. Yanlış/uydurma sunucu bilgisi eklemeyin.
+questions:
+  - id: slimemc-name
+    category: SUNUCU
+    difficulty: EASY
+    question: "Sunucumuzun adı nedir?"
+    answers: ["SlimeMC", "Slime MC"]
+    hint: "Sunucunun markası iki kelimeden oluşur."

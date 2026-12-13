@@ -1,0 +1,5 @@
+# Ödül sağlayıcıları doğrulanmadan aktif ödül dağıtımı yapılmaz.
+rewards:
+  enabled: false
+  entries: []
+  # Vault ve Shard adaptörleri gerçek sağlayıcı doğrulaması eklendiğinde etkinleştirilecek.
